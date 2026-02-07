@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Core AI Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Roboto+Condensed:wght@700&family=Oswald:wght@700&family=Lobster&family=Anton&family=Righteous&family=Fredoka+One&family=Titan+One&family=Luckiest+Guy&family=Creepster&family=Press+Start+2P&family=Monoton&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #09090b; --ui: #1c1c1e; --accent: #3b82f6; --panel: #27272a; --text: #f4f4f5; --ai: #8b5cf6; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Layout */
+        .sidebar { width: 480px; background: var(--ui); padding: 25px; overflow-y: auto; border-right: 1px solid #333; }
+        .canvas-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; padding: 20px; position: relative; }
+        
+        /* UI Components */
+        .tool-box { background: var(--panel); padding: 18px; border-radius: 14px; margin-bottom: 20px; border: 1px solid #3f3f46; }
+        h3 { font-size: 11px; text-transform: uppercase; color: var(--accent); margin: 0 0 12px 0; letter-spacing: 1.5px; }
+        
+        select, input, button, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #3f3f46; background: #09090b; color: white; margin-bottom: 10px; font-size: 13px; box-sizing: border-box; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        /* AI Assistant */
+        .ai-guide { background: linear-gradient(135deg, #1e1b4b, #4c1d95); padding: 15px; border-radius: 12px; border: 1px solid var(--ai); margin-bottom: 20px; font-size: 13px; line-height: 1.5; }
+        
+        .btn-bake { background: var(--accent); border: none; font-weight: bold; cursor: pointer; padding: 18px; font-size: 15px; color: white; transition: 0.3s; }
+        .btn-bake:hover { filter: brightness(1.2); transform: translateY(-2px); }
+        
+        video { width: 100%; border-radius: 12px; border: 1px solid #3f3f46; margin-bottom: 15px; }
+        canvas { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 0 60px rgba(0,0,0,0.8); transition: transform 0.3s ease; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="ai-guide">
+        <strong style="color:var(--ai);">✨ AI ASSISTANT:</strong>
+        <p id="ai-status">Ready to design. Upload a video to begin, then choose a "Design Prompt" to instantly style your thumbnail.</p>
+    </div>
+
+    <div class="tool-box">
+        <h3>1. Smart Design Prompt</h3>
+        <select id="ai-prompt" onchange="applyAIPrompt()">
+            <option value="">Select Look & Feel...</option>
+            <option value="funky">High-Energy Funky (MrBeast Style)</option>
+            <option value="professional">BFL Corporate (Clean & Bold)</option>
+            <option value="dark-mystery">Dark Mystery (Cinematic & Deep)</option>
+            <option value="playful">Playful Doodle (Marker Style)</option>
+            <option value="minimal">Minimalist Modern (White/Clean)</option>
+        </select>
+        <textarea id="custom-prompt" placeholder="Or describe a custom style... (e.g. 'Neon Cyberpunk with high contrast')"></textarea>
+    </div>
+
+    <div class="tool-box">
+        <h3>2. Format & Media</h3>
+        <input type="file" id="vidIn" accept="video/*">
+        <video id="v" controls></video>
+        <select id="sizePreset">
+            <option value="1280/720">YouTube Thumbnail (16:9)</option>
+            <option value="1080/1920">TikTok / Reels (9:16)</option>
+            <option value="1200/627">LinkedIn Post (1.91:1)</option>
+            <option value="1080/1080">Instagram Square (1:1)</option>
+        </select>
+    </div>
+
+    <div class="tool-box">
+        <h3>3. Independent Branding</h3>
+        <input type="file" id="logoIn" multiple accept="image/*">
+        <div id="logo-controls-container"></div>
+    </div>
+
+    <div class="tool-box">
+        <h3>4. Filters & FX (15 Each)</h3>
+        <select id="filt">
+            <option value="none">No Filter</option>
+            <option value="contrast(1.7) saturate(1.6)">1. Vivid Funky</option>
+            <option value="grayscale(1) contrast(1.3)">2. Emoji Noir</option>
+            <option value="sepia(0.8) contrast(1.1)">3. Vintage Paper</option>
+            <option value="hue-rotate(280deg) saturate(1.5)">4. Cyber Purple</option>
+            <option value="brightness(1.4) saturate(1.2)">5. High Exposure</option>
+            <option value="blur(3px) contrast(1.3)">6. Dreamy Action</option>
+            <option value="invert(1)">7. X-Ray Inverse</option>
+            <option value="saturate(5)">8. Hyper Color</option>
+            <option value="contrast(2) brightness(0.6)">9. Deep Cinema</option>
+            <option value="hue-rotate(90deg)">10. Neon Toxic</option>
+            <option value="opacity(0.8)">11. Ghost Fade</option>
+            <option value="sepia(0.3) brightness(1.2)">12. Soft Warmth</option>
+            <option value="contrast(1.5) brightness(0.8)">13. Gritty Industrial</option>
+            <option value="hue-rotate(180deg) saturate(1.8)">14. Aqua Flash</option>
+            <option value="contrast(0.8) brightness(1.1)">15. Minimal Fade</option>
+        </select>
+        <select id="fx">
+            <option value="none">No Effect</option>
+            <option value="paper">1. Pro Paper Cutout</option>
+            <option value="doodle">2. Pro Doodle Sketch</option>
+            <option value="funky">3. Funky Neon Glow</option>
+            <option value="vignette">4. Focus Vignette</option>
+            <option value="noise">5. Retro Film Grain</option>
+            <option value="scanline">6. TV Scanlines</option>
+            <option value="glitch">7. RGB Glitch</option>
+            <option value="glow">8. Subject Glow</option>
+            <option value="shadow">9. Drop Shadow Frame</option>
+            <option value="halftone">10. Comic Halftone</option>
+            <option value="border">11. Clean Border</option>
+            <option value="gradient">12. Sky Gradient</option>
+            <option value="blur-edges">13. Tilt-Shift Blur</option>
+            <option value="sharp">14. Detail Enhancer</option>
+            <option value="old-photo">15. Scratched Photo</option>
+        </select>
+    </div>
+
+    <button class="btn-bake" onclick="bake()">BAKE DESIGN</button>
+    <button class="btn-bake" style="background:#10b981; margin-top:8px;" onclick="dl()">DOWNLOAD PNG</button>
+</div>
+
+<div class="canvas-area">
+    <canvas id="c"></canvas>
+</div>
+
+<script>
+    const vid = document.getElementById('v'), can = document.getElementById('c'), ctx = can.getContext('2d');
+    let layers = { logos: [], emojis: [] };
+
+    document.getElementById('vidIn').onchange = (e) => {
+        vid.src = URL.createObjectURL(e.target.files[0]);
+        updateAI("Video loaded. Try selecting the 'Funky' look for high engagement.");
+    };
+
+    document.getElementById('logoIn').onchange = (e) => {
+        const files = Array.from(e.target.files);
+        files.forEach((file, idx) => {
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            img.onload = () => {
+                layers.logos.push({ img, pos: 'tr' });
+                addLogoUI(layers.logos.length - 1, file.name);
+                bake();
+            };
+        });
+    };
+
+    function addLogoUI(idx, name) {
+        const div = document.createElement('div');
+        div.innerHTML = `<label style="font-size:10px;">Logo ${idx+1}: ${name.substring(0,10)}...</label>
+            <select onchange="layers.logos[${idx}].pos = this.value; bake();">
+                <option value="tr">Top Right</option><option value="tl">Top Left</option>
+                <option value="br">Bottom Right</option><option value="bl">Bottom Left</option>
+            </select>`;
+        document.getElementById('logo-controls-container').appendChild(div);
+    }
+
+    function applyAIPrompt() {
+        const prompt = document.getElementById('ai-prompt').value;
+        if(prompt === 'funky') {
+            document.getElementById('filt').value = 'contrast(1.7) saturate(1.6)';
+            document.getElementById('fx').value = 'funky';
+            updateAI("Applying Funky style: Contrast and Saturation boosted for MrBeast look.");
+        } else if(prompt === 'professional') {
+            document.getElementById('filt').value = 'none';
+            document.getElementById('fx').value = 'border';
+            updateAI("Professional layout set. Best for corporate or LinkedIn updates.");
+        } else if(prompt === 'playful') {
+            document.getElementById('filt').value = 'sepia(0.3) brightness(1.2)';
+            document.getElementById('fx').value = 'doodle';
+            updateAI("Doodle style activated. Hand-drawn elements will highlight your subject.");
+        }
+        bake();
+    }
+
+    function updateAI(msg) { document.getElementById('ai-status').innerText = msg; }
+
+    function bake() {
+        const [W, H] = document.getElementById('sizePreset').value.split('/').map(Number);
+        can.width = W; can.height = H;
+        
+        ctx.filter = document.getElementById('filt').value;
+        const vR = vid.videoWidth / vid.videoHeight, tR = W / H;
+        let dW = W, dH = H;
+        if (vR > tR) dW = H * vR; else dH = W / vR;
+        ctx.drawImage(vid, (W - dW)/2, (H - dH)/2, dW, dH);
+        ctx.filter = "none";
+
+        const fx = document.getElementById('fx').value;
+        if(fx === 'paper') {
+            ctx.save(); ctx.strokeStyle = "white"; ctx.lineWidth = W*0.02; ctx.shadowBlur = 40; ctx.shadowColor = "black";
+            ctx.strokeRect(40,40,W-80,H-80); ctx.restore(); //
+        } else if(fx === 'doodle') {
+            ctx.strokeStyle = "#FFEB3B"; ctx.lineWidth = W*0.015; ctx.setLineDash([20,15]);
+            ctx.beginPath(); ctx.arc(W/2, H/3, W*0.3, 0, Math.PI*2); ctx.stroke(); //
+        } else if(fx === 'funky') {
+            const grad = ctx.createLinearGradient(0,0,W,H);
+            grad.addColorStop(0, "rgba(255,0,80,0.3)"); grad.addColorStop(1, "rgba(0,242,234,0.3)");
+            ctx.fillStyle = grad; ctx.fillRect(0,0,W,H); //
+        }
+
+        layers.logos.forEach((lg) => {
+            let lx = lg.pos.includes('r') ? W-220 : 40;
+            let ly = lg.pos.includes('b') ? H-140 : 40;
+            ctx.drawImage(lg.img, lx, ly, 180, 100);
+        });
+    }
+
+    function dl() { const l = document.createElement('a'); l.download = 'design.png'; l.href = can.toDataURL(); l.click(); }
+</script>
+</body>
+</html>
